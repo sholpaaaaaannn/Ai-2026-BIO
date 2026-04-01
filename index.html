@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-2026 BIO</title>
+
+<style>
+body {font-family: Arial; background:#f5f7fb;}
+.container {max-width:1000px; margin:auto; padding:20px;}
+.card {
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:15px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+button {
+    padding:10px;
+    background:#2d6cdf;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+button:hover {background:#1b4fb5;}
+.hidden {display:none;}
+.correct {color:green;}
+.wrong {color:red;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🧬 AI-2026 BIO платформасы</h1>
+
+<!-- Оқушы -->
+<div class="card">
+<h3>👨‍🎓 Оқушы</h3>
+<input id="name" placeholder="Аты-жөні"><br><br>
+<input id="class" placeholder="Сыныбы"><br><br>
+<button onclick="startTest()">Бастау</button>
+</div>
+
+<!-- Таймер -->
+<div class="card hidden" id="timerBox">
+⏱ Уақыт: <span id="time">60</span> сек
+</div>
+
+<!-- Тест -->
+<div id="quiz" class="hidden"></div>
+
+<!-- Нәтиже -->
+<div id="result" class="card hidden"></div>
+
+<!-- Мұғалім -->
+<div class="card">
+<h3>👩‍🏫 Мұғалім панелі</h3>
+<button onclick="showResults()">Көру</button>
+<div id="teacher"></div>
+</div>
+
+<!-- AI -->
+<div class="card">
+<h3>🤖 AI көмекші</h3>
+<input id="aiInput" placeholder="Сұрақ қой...">
+<button onclick="askAI()">Сұрау</button>
+<p id="aiAnswer"></p>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{q:"Жасушаның энергетикалық орталығы?",a:["Рибосома","Митохондрия","Лизосома","Ядро"],c:1},
+{q:"Фотосинтез қайда жүреді?",a:["Митохондрия","Хлоропласт","Ядро","Рибосома"],c:1},
+{q:"ДНҚ қызметі?",a:["Энергия","Ақпарат сақтау","Қорғаныш","Зат алмасу"],c:1},
+{q:"Қанның қызыл жасушасы?",a:["Лейкоцит","Тромбоцит","Эритроцит","Нейрон"],c:2},
+{q:"Тыныс алу мүшесі?",a:["Жүрек","Өкпе","Бауыр","Бүйрек"],c:1},
+{q:"Ген дегеніміз?",a:["Ақуыз","Жасуша","Тұқымқуалаушылық","Энергия"],c:2},
+{q:"Суды тасымалдайтын ұлпа?",a:["Флоэма","Ксилема","Камбий","Эпидермис"],c:1},
+{q:"Ең үлкен мүше?",a:["Жүрек","Бауыр","Тері","Өкпе"],c:2},
+{q:"Энергия бөліну процесі?",a:["Фотосинтез","Тыныс алу","Булану","Транспирация"],c:1},
+{q:"Өндірушілер?",a:["Жануар","Бактерия","Өсімдік","Саңырауқұлақ"],c:2}
+];
+
+let current=0, score=0, results=[];
+let time=60, timer;
+
+function startTest(){
+    current=0; score=0; time=60;
+    document.getElementById("quiz").classList.remove("hidden");
+    document.getElementById("timerBox").classList.remove("hidden");
+    startTimer();
+    showQuestion();
+}
+
+function startTimer(){
+    timer=setInterval(()=>{
+        time--;
+        document.getElementById("time").innerText=time;
+        if(time<=0){
+            clearInterval(timer);
+            finishTest();
+        }
+    },1000);
+}
+
+function showQuestion(){
+    if(current>=questions.length){
+        finishTest();
+        return;
+    }
+
+    let q=questions[current];
+    let html=`<div class="card">
+    <h3>${current+1}. ${q.q}</h3>`;
+
+    q.a.forEach((opt,i)=>{
+        html+=<p><input type="radio" name="q" value="${i}"> ${opt}</p>;
+    });
+
+    html+=<button onclick="next()">Келесі</button></div>;
+    document.getElementById("quiz").innerHTML=html;
+}
+
+function next(){
+    let ans=document.querySelector('input[name="q"]:checked');
+    if(!ans){alert("Жауап таңда!"); return;}
+
+    let q=questions[current];
+
+    if(Number(ans.value)===q.c){
+        score++;
+    }
+
+    current++;
+    showQuestion();
+}
+
+function finishTest(){
+    clearInterval(timer);
+    document.getElementById("quiz").classList.add("hidden");
+
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+
+    results.push({name,cls,score});
+
+    document.getElementById("result").classList.remove("hidden");
+    document.getElementById("result").innerHTML=
+    `<h2>${name}</h2>
+     <p>${cls}</p>
+     <h1>${score}/10</h1>`;
+}
+
+function showResults(){
+    let html="";
+    results.forEach(r=>{
+        html+=<p>${r.name} (${r.cls}) - ${r.score}/10</p>;
+    });
+    document.getElementById("teacher").innerHTML=html;
+}
+
+// 🤖 ТҮСІНДІРЕТІН AI
+function askAI(){
+    let q=document.getElementById("aiInput").value.toLowerCase();
+    let a="";
+
+    if(q.includes("фотосинтез")){
+        a="Фотосинтез — өсімдік күн сәулесі арқылы қорек жасап, оттек бөледі.";
+    }
+    else if(q.includes("днқ")){
+        a="ДНҚ — тұқымқуалаушылық ақпаратты сақтайды.";
+    }
+    else if(q.includes("митохондрия")){
+        a="Митохондрия — энергия өндіреді.";
+    }
+    else if(q.includes("жасуша")){
+        a="Жасуша — тірі ағзаның ең кіші бөлігі.";
+    }
+    else{
+        a="Сұрақты нақты жазыңыз (мысалы: фотосинтез деген не?)";
+    }
+
+    document.getElementById("aiAnswer").innerText=a;
+}
+
+</script>
+
+</body>
+</html>
